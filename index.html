@@ -58,14 +58,41 @@
       </form>
 
       <section id="result" hidden>
-        <p class="hello">Hola, <span id="r-name"></span> 🎄</p>
-        <p class="muted">Te toca regalarle a…</p>
-        <p class="giftee" id="r-giftee"></p>
-        <p>Que no se entere nadie 🤫</p>
-        <p class="muted small">
-          Este teléfono lo recuerda: si se te olvida, vuelve a entrar.
-        </p>
+        <p class="hello after">Hola, <span id="r-name"></span> 🎄</p>
+        <div class="stage" id="stage" role="button" tabindex="0" aria-label="Toca para descubrir">
+          <div class="gift">
+            <div class="paper">
+              <span>Te toca regalarle a</span>
+              <strong id="r-giftee"></strong>
+            </div>
+            <div class="box"></div>
+            <div class="lid"></div>
+          </div>
+        </div>
+        <div class="below">
+          <p class="tap-hint">Toca para descubrir</p>
+          <div class="after">
+            <p>Que no se entere nadie 🤫</p>
+            <p class="muted small">
+              Este teléfono lo recuerda: si se te olvida, vuelve a entrar.
+            </p>
+          </div>
+        </div>
       </section>
     </main>
+
+    <aside class="card rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">Reglas</h2>
+      <ul>
+        <li>
+          <span aria-hidden="true">💶</span>
+          <span>Presupuesto: hasta <strong>15 €</strong></span>
+        </li>
+        <li>
+          <span aria-hidden="true">🍽️</span>
+          <span>Los regalos se entregan en la cena del <strong>sábado 19 de diciembre</strong></span>
+        </li>
+      </ul>
+    </aside>
   </body>
 </html>

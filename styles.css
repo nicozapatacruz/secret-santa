@@ -43,8 +43,9 @@ body {
   color: var(--text);
   font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
   padding: max(48px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
 }
 
@@ -159,13 +160,228 @@ button:disabled {
   font-weight: 600;
 }
 
-.giftee {
+/* ---------- Resultado: la caja de regalo ---------- */
+
+/* En el resultado no hay cabecera; mientras la caja está cerrada, tampoco reglas. */
+body.showing-result header,
+body.gift-closed .rules {
+  display: none;
+}
+
+.stage {
+  position: relative;
+  height: 300px;
+  margin: 8px 0 6px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+#result.open .stage {
+  cursor: default;
+}
+
+.gift {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 200px;
+  height: 180px;
+  margin-left: -100px;
+  transform-origin: 50% 100%;
+  animation: wiggle 2.6s ease-in-out infinite;
+}
+
+#result.open .gift {
+  animation: none;
+}
+
+.box,
+.lid,
+.paper {
+  position: absolute;
+  left: 50%;
+}
+
+.box {
+  z-index: 2;
+  bottom: 0;
+  width: 180px;
+  height: 140px;
+  margin-left: -90px;
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, transparent 43%, #f2c14e 43%, #f2c14e 57%, transparent 57%),
+    linear-gradient(180deg, #d32f2f, #b71c1c);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.lid {
+  z-index: 3;
+  bottom: 136px;
+  width: 200px;
+  height: 38px;
+  margin-left: -100px;
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, transparent 43%, #f2c14e 43%, #f2c14e 57%, transparent 57%),
+    linear-gradient(180deg, #e53935, #c62828);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  transition:
+    transform 0.7s cubic-bezier(0.3, 0.7, 0.4, 1),
+    opacity 0.7s ease;
+}
+
+/* El lazo: dos lazadas encima de la tapa. */
+.lid::before,
+.lid::after {
+  content: "";
+  position: absolute;
+  bottom: 34px;
+  width: 38px;
+  height: 26px;
+  border: 8px solid #f2c14e;
+  border-radius: 50%;
+}
+
+.lid::before {
+  right: 50%;
+  transform: rotate(-25deg);
+  transform-origin: 100% 100%;
+}
+
+.lid::after {
+  left: 50%;
+  transform: rotate(25deg);
+  transform-origin: 0 100%;
+}
+
+.paper {
+  z-index: 1;
+  bottom: 4px;
+  width: 164px;
+  min-height: 150px;
+  margin-left: -82px;
+  padding: 18px 12px 30px;
+  border-radius: 4px;
+  background: #fffdf6;
+  color: #1f2a24;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.9s cubic-bezier(0.25, 0.9, 0.3, 1.15) 0.3s;
+}
+
+.paper span {
+  font-size: 14px;
+  color: #6b7570;
+}
+
+.paper strong {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 40px;
-  font-weight: 700;
-  color: var(--accent);
-  margin: 6px 0 18px;
+  font-size: 30px;
+  line-height: 1.1;
+  color: #b3261e;
   overflow-wrap: anywhere;
+}
+
+#result.open .lid {
+  transform: translate(-80px, -110px) rotate(-40deg);
+  opacity: 0;
+}
+
+#result.open .paper {
+  transform: translateY(-130px);
+}
+
+/* Debajo de la caja: «Toca para descubrir» y, al abrirla, el resto (mismo sitio). */
+.below {
+  display: grid;
+}
+
+.below > * {
+  grid-area: 1 / 1;
+}
+
+.tap-hint {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--green);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.after {
+  transition: opacity 0.5s ease 1s;
+}
+
+#result:not(.open) .after {
+  opacity: 0;
+  visibility: hidden;
+}
+
+#result.open .tap-hint {
+  visibility: hidden;
+}
+
+/* Al volver a entrar: la caja ya abierta, sin animación. */
+#result.instant *,
+#result.instant *::before,
+#result.instant *::after {
+  transition: none !important;
+}
+
+.rules {
+  animation: fade-in 0.5s ease;
+}
+
+@keyframes wiggle {
+  0%, 70%, 100% { transform: rotate(0); }
+  75% { transform: rotate(-4deg); }
+  80% { transform: rotate(4deg); }
+  85% { transform: rotate(-3deg); }
+  90% { transform: rotate(2deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift,
+  .tap-hint {
+    animation: none;
+  }
+}
+
+.rules {
+  text-align: left;
+  padding: 18px 22px;
+}
+
+.rules h2 {
+  margin: 0 0 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  color: var(--green);
+}
+
+.rules ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rules li {
+  display: flex;
+  gap: 10px;
+  margin: 8px 0 0;
 }
 
 [hidden] {

@@ -9,6 +9,8 @@ const views = ["loading", "not-ready", "offline", "form", "result"];
 
 function show(view) {
   for (const v of views) $(v).hidden = v !== view;
+  document.body.classList.toggle("showing-result", view === "result");
+  if (view !== "result") document.body.classList.remove("gift-closed");
 }
 
 function loadSaved() {
@@ -47,11 +49,36 @@ async function fetchDraw() {
   }
 }
 
-function showResult({ n, g }) {
+// Recién puesto el código: caja cerrada («Toca para descubrir»).
+// Al volver a entrar: la caja ya abierta, sin animación.
+function showResult({ n, g }, { closed = false } = {}) {
   $("r-name").textContent = n;
   $("r-giftee").textContent = g;
+  const result = $("result");
+  result.classList.toggle("open", !closed);
+  result.classList.toggle("instant", !closed);
+  document.body.classList.toggle("gift-closed", closed);
+  $("stage").setAttribute("aria-label", closed ? "Toca para descubrir" : `Te toca regalarle a ${g}`);
   show("result");
+  if (closed) $("stage").focus({ preventScroll: true });
 }
+
+function openGift() {
+  const result = $("result");
+  if (result.classList.contains("open")) return;
+  result.classList.remove("instant");
+  result.classList.add("open");
+  document.body.classList.remove("gift-closed");
+  $("stage").setAttribute("aria-label", `Te toca regalarle a ${$("r-giftee").textContent}`);
+}
+
+$("stage").addEventListener("click", openGift);
+$("stage").addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter" || ev.key === " ") {
+    ev.preventDefault();
+    openGift();
+  }
+});
 
 let draw = null;
 
@@ -113,7 +140,7 @@ $("form").addEventListener("submit", async (ev) => {
   save({ id: draw.id, n: entry.n, g: entry.g });
   input.value = "";
   input.blur();
-  showResult(entry);
+  showResult(entry, { closed: true });
 });
 
 start();
