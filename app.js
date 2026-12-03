@@ -60,8 +60,25 @@ function showResult({ n, g }, { closed = false } = {}) {
   document.body.classList.toggle("gift-closed", closed);
   $("stage").setAttribute("aria-label", closed ? "Toca para descubrir" : `Te toca regalarle a ${g}`);
   show("result");
+  fitGift();
   if (closed) $("stage").focus({ preventScroll: true });
 }
+
+// Si el resultado no cabe en la pantalla sin scroll, la caja se hace más
+// pequeña (hasta el 55 %). Las reglas ya ocupan su sitio aunque estén ocultas.
+const STAGE_H = 300;
+function fitGift() {
+  const root = document.documentElement;
+  root.style.setProperty("--s", "1");
+  if ($("result").hidden) return;
+  const extra = root.scrollHeight - window.innerHeight;
+  if (extra > 0) {
+    const s = Math.max(0.55, (STAGE_H - extra) / STAGE_H);
+    root.style.setProperty("--s", s.toFixed(3));
+  }
+}
+
+window.addEventListener("resize", fitGift);
 
 function openGift() {
   const result = $("result");
